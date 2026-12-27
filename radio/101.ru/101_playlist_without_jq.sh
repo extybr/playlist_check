@@ -16,7 +16,7 @@ for page in {1..10}; do
   while IFS= read -r line; do
     decoded=$(url_decode "$line" | sed 's/\\//g ; s/"//g')
     if [ -n "$decoded" ]; then
-      if [[ "$decoded" =~ ^http:// ]]; then
+      if [[ "$decoded" =~ ^(http://|https://) ]]; then
         echo "$decoded"
       else
         echo "#EXTINF:-1,$decoded"

@@ -13,7 +13,7 @@ def local_file() -> None:
 
 
 def online_file() -> None:
-    js = httpx.get('https://espradio.ru/stream_list.json').text
+    js = httpx.get('https://espradio.com/stream_list.json').text
     pl = js.split('\r\n')
     with open('radio_stream_list.m3u', 'a', encoding='utf-8') as playlist:
         playlist.write('#EXTM3U\n')

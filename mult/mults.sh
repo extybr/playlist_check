@@ -4,23 +4,19 @@
 # Ресурс: https://mults.info
 
 mult() {
-  local page=$1
-  curl -sf "https://mults.info/mults/?p=${page}&wp=1&by=100" \
-    | iconv -f cp1251 -t utf-8 \
-    | grep -oP "title=\K[^<]+ jpg" \
-    | sed "s|' src='| https://mults.info|g; s|jpg' jpg|mp4|g; s|^.||g; s|screen|mp4|g"
+  local page=$1 pref=""
+  (( page > 1 )) && pref="p=${page}&"
+  curl -sf "https://mults.info/mults/?${pref}wp=1&by=100" \
+    | sed -nE "s|.*<a href='(/mults/[^']+)' class='thumbnail' title='([^']+)'.*|#EXTINF:-1,\2\nhttps://mults.info\1|p"
 }
 
-for page in {1..40}; do
-  mapfile -t items < <(mult "$page")
-  ((${#items[@]})) || break
+last_page=$(curl -sf "https://mults.info/mults/?wp=1&by=100" \
+            | grep -oP "/mults/\?p=\K\d+(?=&wp)" | sort -n | tail -1)
 
-  for str in "${items[@]}"; do
-    [[ -z $str ]] && continue
-    url="${str##* }"
-    title="${str% *}"
-    printf '#EXTINF:-1,%s\n%s\n' "$title" "$url"
-    printf '#EXTINF:-1,%s\n%s\n' "$title" "$url" >> mults.m3u
-  done
+for ((i=1; i<=last_page; i++)); do
+  mapfile -t items < <(mult "$i")
+  ((${#items[@]})) || break
+  printf '%s\n' "${items[@]}" >> mults.info.m3u
   sleep 1
 done
+
